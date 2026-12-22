@@ -22,12 +22,17 @@
     --radius:18px;
   }
   *{box-sizing:border-box; margin:0; padding:0;}
-  html{scroll-behavior:auto;}
+  html{scroll-behavior:smooth;}
   body{
     background:var(--bg); color:var(--ink);
     -webkit-font-smoothing:antialiased;
     overflow-x:hidden;
   }
+
+  #scrollbar{ position:fixed; top:0; left:0; height:3px; width:100%; background:var(--rust); transform:scaleX(0); transform-origin:0 50%; z-index:200; }
+
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .ticker span::after{ display:inline-block; animation:spin 3.5s linear infinite; }
   body, input, button{ font-family:'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
   .display{ font-family:'Anton', Impact, 'Arial Narrow', sans-serif; font-weight:400; text-transform:uppercase; letter-spacing:.005em; }
   @media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation:none!important; transition:none!important; } }
@@ -56,7 +61,12 @@
     position:sticky; top:0; z-index:80;
     display:flex; align-items:center; justify-content:space-between;
     padding:16px 24px; background:var(--bg);
-    border-bottom:1px solid var(--line);
+    border-bottom:1px solid transparent;
+    transition:background .35s ease, border-color .35s ease, box-shadow .35s ease, padding .35s ease;
+  }
+  nav.scrolled{
+    padding:11px 24px; background:rgba(242,230,209,.82); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border-color:var(--line); box-shadow:0 8px 24px rgba(36,20,9,.06);
   }
   nav .wordmark{ font-family:'Anton',sans-serif; text-transform:uppercase; letter-spacing:.02em; font-size:22px; color:var(--ink); }
   nav .navmid{ display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:var(--ink); }
@@ -76,10 +86,10 @@
   .btn{
     display:inline-flex; align-items:center; gap:8px;
     padding:15px 26px; border-radius:999px; font-size:13.5px; font-weight:800; letter-spacing:.03em;
-    text-decoration:none; transition:transform .2s ease, background .2s ease; border:none; cursor:pointer;
-    text-transform:uppercase;
+    text-decoration:none; transition:transform .15s cubic-bezier(.2,.9,.3,1.3), background .2s ease; border:none; cursor:pointer;
+    text-transform:uppercase; will-change:transform;
   }
-  .btn:active{ transform:scale(.97); }
+  .btn:active{ transform:scale(.95); }
   .btn-primary{ background:var(--rust); color:#fff; }
   .btn-primary:hover{ background:var(--rust-deep); }
   .btn-ghost{ background:transparent; color:var(--ink); border:2px solid var(--ink); }
@@ -92,14 +102,27 @@
     display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
     background:var(--paper); border:1px solid var(--line);
     padding:8px 16px 8px 12px; border-radius:999px; margin-bottom:22px;
+    opacity:0; animation:fadeUp .7s cubic-bezier(.2,.7,.2,1) .1s forwards;
   }
+  #hero .dot.open{ position:relative; }
+  #hero .dot.open::after{
+    content:''; position:absolute; inset:-4px; border-radius:50%; border:1.5px solid #4a8f3c;
+    animation:ring 1.8s ease-out infinite;
+  }
+  @keyframes ring{ 0%{ transform:scale(.6); opacity:.9; } 100%{ transform:scale(1.9); opacity:0; } }
+  @keyframes fadeUp{ from{ opacity:0; transform:translateY(16px);} to{ opacity:1; transform:translateY(0);} }
   #hero h1{
     font-family:'Anton',sans-serif; text-transform:uppercase; line-height:.92; letter-spacing:0;
     font-size:clamp(40px, 6.4vw, 84px); color:var(--ink);
   }
+  #hero h1 .line{ display:block; overflow:hidden; }
+  #hero h1 .line span{ display:inline-block; opacity:0; transform:translateY(100%); animation:lineUp .8s cubic-bezier(.2,.7,.15,1) forwards; }
+  #hero h1 .line:nth-child(1) span{ animation-delay:.15s; }
+  #hero h1 .line:nth-child(2) span{ animation-delay:.28s; }
+  @keyframes lineUp{ to{ opacity:1; transform:translateY(0);} }
   #hero h1 em{ font-style:normal; color:var(--rust); }
-  #hero p{ margin-top:22px; font-size:17px; line-height:1.6; color:var(--muted); max-width:46ch; }
-  #hero .hero-row{ display:flex; gap:14px; margin-top:34px; flex-wrap:wrap; }
+  #hero p{ margin-top:22px; font-size:17px; line-height:1.6; color:var(--muted); max-width:46ch; opacity:0; animation:fadeUp .7s cubic-bezier(.2,.7,.2,1) .45s forwards; }
+  #hero .hero-row{ display:flex; gap:14px; margin-top:34px; flex-wrap:wrap; opacity:0; animation:fadeUp .7s cubic-bezier(.2,.7,.2,1) .58s forwards; }
   #hero .photo{
     position:relative; border-radius:var(--radius); overflow:hidden; aspect-ratio:4/5;
   }
@@ -107,6 +130,7 @@
     content:''; position:absolute; inset:-18px -18px auto auto; width:70%; height:70%;
     background:var(--rust); border-radius:var(--radius); z-index:-1;
   }
+  #hero .photo img{ transform:scale(1.08); transition:transform .1s linear; }
   @media (max-width:900px){ #hero .photo{ aspect-ratio:5/4; } }
 
   /* ---------- GENERIC SECTION ---------- */
@@ -149,7 +173,8 @@
     background:var(--bg); border:2px solid var(--ink); border-radius:var(--radius);
     overflow:hidden; transition:transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s ease;
   }
-  .prod:hover{ transform:translateY(-6px); box-shadow:8px 8px 0 var(--ink); }
+  .prod:hover{ transform:translateY(-6px) rotate(-1.4deg); box-shadow:8px 8px 0 var(--ink); }
+  .prod:nth-child(even):hover{ transform:translateY(-6px) rotate(1.4deg); }
   .prod .imgwrap{ aspect-ratio:4/5; overflow:hidden; position:relative; border-bottom:2px solid var(--ink); }
   .prod .imgwrap img{ transition:transform .6s ease; }
   .prod:hover .imgwrap img{ transform:scale(1.06); }
@@ -240,7 +265,7 @@
   <div class="wrap">
     <div>
       <div class="status-pill"><span class="dot" id="heroDot"></span><span id="heroStatusText">—</span></div>
-      <h1>Café de<br>barrio, <em>de verdad.</em></h1>
+      <h1><span class="line"><span>Café de</span></span><span class="line"><span>barrio, <em>de verdad.</em></span></span></h1>
       <p>Circunvalación Durango 334, Ciudad Vieja — a pasos de la peatonal Sarandí. Scones, alfajores y buen café, horneado el mismo día.</p>
       <div class="hero-row">
         <a class="btn btn-primary" href="#productos">Ver la carta</a>
@@ -425,12 +450,39 @@
   <div class="wrap bottom">VAGA Café — Ciudad Vieja, Montevideo</div>
 </footer>
 
+<div id="scrollbar"></div>
 <script>
   // ---------- reveal-on-scroll ----------
   const io = new IntersectionObserver((entries)=>{
     entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
   }, { threshold:.15, rootMargin:'0px 0px -60px 0px' });
   document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // ---------- scroll progress bar + nav blur state + hero parallax ----------
+  const navEl = document.getElementById('siteNav');
+  const scrollbarEl = document.getElementById('scrollbar');
+  const heroImg = document.querySelector('#hero .photo img');
+  let ticking = false;
+  function onScroll(){
+    const y = window.scrollY || document.documentElement.scrollTop;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    if (scrollbarEl) scrollbarEl.style.transform = 'scaleX(' + (max > 0 ? Math.min(y / max, 1) : 0) + ')';
+    if (navEl) navEl.classList.toggle('scrolled', y > 8);
+    if (heroImg) heroImg.style.transform = 'scale(1.08) translateY(' + Math.min(y * 0.08, 40) + 'px)';
+    ticking = false;
+  }
+  document.addEventListener('scroll', ()=>{ if(!ticking){ requestAnimationFrame(onScroll); ticking = true; } }, { passive:true });
+  onScroll();
+
+  // ---------- magnetic buttons ----------
+  document.querySelectorAll('.btn, nav a.cta').forEach(btn=>{
+    btn.addEventListener('mousemove', (e)=>{
+      const r = btn.getBoundingClientRect();
+      const x = e.clientX - r.left - r.width/2, y = e.clientY - r.top - r.height/2;
+      btn.style.transform = 'translate(' + (x*0.22).toFixed(1) + 'px,' + (y*0.32).toFixed(1) + 'px)';
+    });
+    btn.addEventListener('mouseleave', ()=>{ btn.style.transform = ''; });
+  });
 
   // ---------- real open/closed status, computed in VAGA's own timezone ----------
   // Lunes a viernes, 9:00–18:30 — so "abierto ahora" always reflects the real
