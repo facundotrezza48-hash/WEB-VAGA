@@ -677,8 +677,13 @@
     for (let i = 0; i < count; i++) {
       const angle = (i / count) * Math.PI * 2;
       const tex = new THREE.Texture(sourceImgs[i]);
-      tex.needsUpdate = true;
+      tex.generateMipmaps = false;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.wrapS = THREE.ClampToEdgeWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
       tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
 
       const w = 2.05, h = 2.55;
       const frame = new THREE.Mesh(
