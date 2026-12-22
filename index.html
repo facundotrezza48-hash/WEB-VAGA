@@ -676,14 +676,20 @@
 
     for (let i = 0; i < count; i++) {
       const angle = (i / count) * Math.PI * 2;
-      const tex = new THREE.Texture(sourceImgs[i]);
+      // draw each real photo onto an offscreen canvas and use it as a CanvasTexture —
+      // more reliable across browsers than texturing directly from a live <img> element
+      const srcImg = sourceImgs[i];
+      const off = document.createElement('canvas');
+      off.width = srcImg.naturalWidth;
+      off.height = srcImg.naturalHeight;
+      off.getContext('2d').drawImage(srcImg, 0, 0);
+      const tex = new THREE.CanvasTexture(off);
       tex.generateMipmaps = false;
       tex.minFilter = THREE.LinearFilter;
       tex.magFilter = THREE.LinearFilter;
       tex.wrapS = THREE.ClampToEdgeWrapping;
       tex.wrapT = THREE.ClampToEdgeWrapping;
       tex.colorSpace = THREE.SRGBColorSpace;
-      tex.needsUpdate = true;
 
       const w = 2.05, h = 2.55;
       const frame = new THREE.Mesh(
@@ -775,7 +781,6 @@
     }
     animate();
     canvas.classList.add('ready');
-    window.__S = { THREE, scene, camera, renderer, cards, group };
   })();
 </script>
 
