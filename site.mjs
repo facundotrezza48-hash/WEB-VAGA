@@ -5,12 +5,10 @@ import {
   openOrder,
   formatMoney,
   summary,
-  missingForDelivery,
-  deliveryTerms,
   allergyNotice,
   ingredientQuestion,
   nationalPhone,
-} from './model.mjs'
+} from './model.mjs?v=20261228c'
 const $ = (selector) => document.querySelector(selector)
 const { catalog, local, fototeca, version, files = {} } = JSON.parse($('#data').textContent)
 for (const { items } of catalog.categories) {
@@ -71,8 +69,7 @@ const heading = $('#title')
 const modal = $('#drawer'),
   panel = $('#panel')
 let returnTo = null,
-  notes = '',
-  corner = ''
+  notes = ''
 function show(title, ...parts) {
   if (!modal.open) returnTo = document.activeElement
   const isOrder = title === 'Mi pedido'
@@ -124,33 +121,24 @@ const search = $('#search'),
   items = $('#items')
 const defaultSection = catalog.categories.find((g) => g.key === 'caliente') ?? catalog.categories[0]
 let current = defaultSection
-// La selección fotográfica es opcional y nunca limita los resultados del buscador.
+// Listas y fotos comparten los mismos productos. Sólo se ilustra la ficha exacta.
 const look = $('#look')
-// Fotos de proceso y de componentes. No son retratos de la porción ni del combo completo.
-const references = new Map([
-  [84, ['espresso', 'Espresso de la casa']],
-  [85, ['cafe-en-barra', 'Extracción en la barra']],
-  [116, ['producto-102', 'Té']],
-  [117, ['producto-102', 'Té']],
-  [119, ['producto-82', 'Focaccia olímpica']],
-  [137, ['cappuccino', 'Cappuccino']],
-  [138, ['producto-68', 'Alfacoco']],
-  [160, ['producto-65', 'Una cookie clásica']],
-])
-const photoShelf = menu.products.filter((p) => p.image)
-const composition = [173, 133, 64, 98, 82, 70, 102, 72, 100, 71, 89, 152, 65, 161, 86, 74, 63, 68]
-const rank = (p) => (composition.includes(p.id) ? composition.indexOf(p.id) : composition.length)
-photoShelf.sort((a, b) => rank(a) - rank(b))
 let browsingPhotos = false
+let photoSection = null
 let showPicks = true
-look.hidden = !photoShelf.length
+look.hidden = !menu.products.some((p) => p.image)
 look.onclick = () => {
-  browsingPhotos = !$('#carta').classList.contains('in-photos')
-  search.value = ''
+  browsingPhotos = !browsingPhotos
+  if (!browsingPhotos && photoSection) {
+    current = photoSection
+    showPicks = false
+  }
+  photoSection = null
   render()
   history.replaceState(null, '', browsingPhotos ? '#carta-fotos' : showPicks ? '#carta' : categoryHash(current.key))
 }
 
+const room = { image: 'entrada', caption: 'El salón de VAGA' }
 function showcase(product) {
   const file = asset(product.image + '.webp')
   const photo = $('#featured')
@@ -196,19 +184,60 @@ function continueMenu(query, gallery, count) {
   }
   onward.append(node('a', { href: '#carta', className: 'link' }, 'Volver a la carta'))
 }
-const printNames = { roll: 'ROLLS', caramel: 'FRÍO', tonic: 'TONIC' }
+function displayPhotos(list, rows, results) {
+  const grid = node('div', { className: 'photo-grid' })
+  const remaining = new Map()
+  // Los tres destacados de portada van juntos, sin asignar su foto a otras variantes.
+  const photos = new Map()
+  list.forEach((product, i) => {
+    if (product.image) {
+      photos.set(product.id, rows[i])
+    } else {
+      if (!remaining.has(product.group)) remaining.set(product.group, [])
+      remaining.get(product.group).push(rows[i])
+    }
+  })
+  for (const id of highlights) {
+    if (photos.has(id)) grid.append(photos.get(id))
+    photos.delete(id)
+  }
+  grid.append(...photos.values())
+  items.replaceChildren()
+  if (grid.childElementCount) items.append(grid)
+  if (!remaining.size) return
+  const more = node('div', { className: 'rest-menu' })
+  const count = list.length - grid.childElementCount
+  if (grid.childElementCount) {
+    const heading = node('h3', { tabIndex: -1 }, 'Más de la carta')
+    more.append(heading)
+    results.append(button('Ver ' + count + (count === 1 ? ' opción más ↓' : ' opciones más ↓'), () => {
+      heading.focus({ preventScroll: true })
+      heading.scrollIntoView({ block: 'start' })
+    }, 'link'))
+  }
+  for (const [key, entries] of remaining) {
+    const section = catalog.categories.find((c) => c.key === key)
+    const title = node(grid.childElementCount ? 'h4' : 'h3', {}, section.name)
+    more.append(node('div', { className: 'menu-group' }, title, ...entries))
+  }
+  items.append(more)
+}
+
 function render() {
   const query = search.value.trim()
-  const gallery = browsingPhotos && !query
-  const { list, kind } = query ? menu.lookup(query) : { list: gallery ? photoShelf : current.items }
+  const gallery = browsingPhotos
+  const scope = gallery
+    ? menu.products.filter((p) => !photoSection || p.group === photoSection.key)
+    : current.items
+  const { list, kind } = query ? menu.lookup(query) : { list: scope }
   $('#carta').classList.toggle('in-photos', gallery)
   shelf.hidden = !!query || gallery || !showPicks
   $('.subcarta').hidden = shelf.hidden
   $('.subcarta').textContent = current.name
-  $('#look-text').textContent = gallery ? 'Ver toda la carta' : 'Ver en fotos'
-  categories.hidden = gallery
+  $('#look-text').textContent = gallery ? 'Ver en lista' : 'Ver en fotos'
+  allPhotos.hidden = !gallery
   $('#clear').hidden = !search.value
-  $('#current').textContent = query ? 'Resultados' : gallery ? 'Selección en fotos' : current.name
+  $('#current').textContent = query ? 'Resultados' : gallery ? photoSection?.name || 'Toda la carta' : current.name
   const results = $('#results')
   $('.menu-layout .note').hidden = !list.length
   $('.allergy').hidden = kind === 'consult'
@@ -221,7 +250,7 @@ function render() {
           : list.length + ' resultados en la carta'
         : 'No encontramos coincidencias.'
   results.replaceChildren()
-  if (gallery) results.append(list.length + ' productos en fotos. Tocá uno para elegir.')
+  if (gallery && !query) results.append((photoSection?.name || 'Toda la carta') + ' · ' + list.length)
   if (query) results.append(list.length ? message : node('strong', {}, message))
   if (query && kind === 'consult') {
     results.append(
@@ -245,7 +274,6 @@ function render() {
       ),
     )
   }
-  $('.delivery-note').hidden = !list.length
   if (query && !list.length) {
     results.append(
       button(
@@ -255,14 +283,10 @@ function render() {
       ),
     )
   }
+  const active = gallery ? photoSection?.key || '' : showPicks ? null : current.key
   for (const b of categories.children)
-    b.setAttribute('aria-pressed', String(!query && !gallery && !showPicks && b.dataset.key === current.key))
-  if (!gallery) {
-    const featured = !query && current.key === 'promos' ? null : list.find((p) => p.image)
-    if (list.length)
-      showcase(featured || (query ? { image: 'mesa', caption: 'En la mesa de VAGA' } : current))
-    else showcase({ image: 'fachada', caption: 'Frente a Plaza Zabala' })
-  }
+    b.setAttribute('aria-pressed', String(!query && b.dataset.key === active))
+  if (!gallery) showcase(list.find((p) => p.image) || room)
   const rows = list.map((p) => {
     const b = button(
       '',
@@ -274,21 +298,17 @@ function render() {
       'item',
     )
     b.dataset.id = p.id
-    const reference = references.get(p.id)
-    const coverFile = p.image || reference?.[0]
-    if (coverFile) {
+    if (p.image) {
       const thumb = node('img', {
-        className: 'mini ' + coverFile,
+        className: 'mini ' + p.image,
         decoding: 'async',
         alt: '',
         loading: 'lazy',
-        src: asset((gallery ? '' : 'mini-') + coverFile + '.webp'),
+        src: asset((gallery ? '' : 'mini-') + p.image + '.webp'),
       })
       if (gallery) {
         const mount = node('span', { className: 'mount ' + p.image }, thumb)
-        const print = printNames[p.image]
         mount.setAttribute('aria-hidden', 'true')
-        if (print) mount.dataset.print = Array(6).fill(print).join('\n')
         thumb.onerror = () => {
           mount.classList.add('unavailable')
           mount.replaceChildren(node('span', {}, 'Foto no disponible'))
@@ -298,16 +318,14 @@ function render() {
         thumb.onerror = () => thumb.remove()
         b.append(thumb)
       }
-      // El desplazamiento hacia la carta no debe cambiar por sí solo el producto
-      // de portada. Las imágenes parciales sólo acompañan la fila y su detalle.
-      if (!gallery && !reference) {
-        const preview = () => {
-          if (matchMedia('(min-width:801px)').matches) showcase(p)
-        }
-        b.onfocus = preview
-        b.onpointermove = (event) => {
-          if (event.pointerType === 'mouse' && (event.movementX || event.movementY)) preview()
-        }
+    }
+    if (!gallery) {
+      const preview = () => {
+        if (matchMedia('(min-width:801px)').matches) showcase(p.image ? p : room)
+      }
+      b.onfocus = preview
+      b.onpointermove = (event) => {
+        if (event.pointerType === 'mouse' && (event.movementX || event.movementY)) preview()
       }
     }
     const title = node('span', { className: 'info' }, p.name)
@@ -320,14 +338,15 @@ function render() {
     )
     return b
   })
-  items.replaceChildren(...rows)
+  if (gallery) displayPhotos(list, rows, results)
+  else items.replaceChildren(...rows)
   continueMenu(query, gallery, rows.length)
   markItems()
 }
 function markItems() {
   const quantities = new Map()
   for (const { id, qty } of order.data.lines) quantities.set(id, (quantities.get(id) || 0) + qty)
-  for (const item of [...items.children, ...shelf.children]) {
+  for (const item of [...items.querySelectorAll('.item'), ...shelf.children]) {
     const count = quantities.get(Number(item.dataset.id || item.dataset.pick))
     const badge = item.querySelector('.in-order')
     badge.hidden = !count
@@ -338,16 +357,26 @@ function choose(section, featured = false) {
   showPicks = featured
   current = section
   browsingPhotos = false
+  photoSection = null
   search.value = ''
   render()
 }
 function categoryHash(key) {
   return '#' + categoryId(key)
 }
+function filterPhotos(section) {
+  photoSection = section
+  search.value = ''
+  render()
+}
+const allPhotos = button('Todas', () => filterPhotos(null), 'category')
+allPhotos.dataset.key = ''
+categories.append(allPhotos)
 for (const section of catalog.categories) {
   const b = button(
     section.name,
     () => {
+      if (browsingPhotos) return filterPhotos(section)
       choose(section)
       const hash = categoryHash(section.key)
       if (matchMedia('(max-width:800px)').matches) {
@@ -401,7 +430,8 @@ function navigate(hash) {
       : catalog.categories.find((g) => categoryHash(g.key) === hash || hash === '#lista-' + g.key)
   if (hash === '#carta-fotos') {
     search.value = ''
-    browsingPhotos = photoShelf.length > 0
+    browsingPhotos = !look.hidden
+    photoSection = null
     render()
     hash = '#carta'
   } else if (category) {
@@ -438,8 +468,8 @@ function updateBar() {
   $('.orderline b').textContent = money(menu.total(lines))
 }
 function save(data) {
-  if (!data.lines.length) notes = corner = ''
-  order.save(data, notes.trim() || (data.mode === 'delivery' && corner.trim()))
+  if (!data.lines.length) notes = ''
+  order.save(data, notes.trim())
   updateStorageNotice()
   updateBar()
 }
@@ -451,7 +481,7 @@ function updateStorageNotice() {
   const detail = $('#retention')
   if (detail)
     detail.textContent = order.saved
-      ? 'Al recargar, se borran la esquina y las notas. Tu selección queda en esta pestaña.'
+      ? 'Al recargar, se borran las notas. Tu selección queda en esta pestaña.'
       : 'Copiá el resumen antes de cerrar esta pestaña. La selección se mantiene solo mientras seguís en la página.'
 }
 function step(qty, name, change) {
@@ -467,7 +497,7 @@ function step(qty, name, change) {
   plus.disabled = qty >= 99
   return node('div', { className: 'step' }, minus, node('span', {}, String(qty)), plus)
 }
-// El recorte compacto deja a mano las opciones. Al ampliar se ve todo el original.
+// Se conserva el encuadre completo también antes de ampliar.
 function portrait(item) {
   const picture = image(item.image)
   picture.alt = item.name
@@ -484,12 +514,6 @@ function portrait(item) {
     },
     'photo',
   )
-  const print = printNames[item.image]
-  if (print) {
-    frame.classList.add('poster', item.image)
-    frame.prepend(node('span', { className: 'type-print', ariaHidden: 'true' },
-      Array(3).fill(print).join('\n')))
-  }
   frame.append(caption)
   frame.setAttribute('aria-label', 'Ampliar foto de ' + item.name)
   frame.setAttribute('aria-expanded', 'false')
@@ -501,16 +525,7 @@ function configure(id, edit = -1) {
     fields = menu.fields(item)
   const initial = edit < 0 ? null : order.data.lines[edit]
   const form = node('form', { id: 'config' })
-  const reference = references.get(item.id)
-  const photo = item.image
-    ? portrait(item)
-    : reference
-      ? portrait({ image: reference[0], name: reference[1] })
-      : null
-  if (reference) form.append(text('En la foto · ' + reference[1], 'photo-note'))
-  // Mostrar únicamente la parte fotografiada. Un roll no representa la bebida de la promo.
-  const rollOption = item.options.indexOf('roll')
-  const rollPicture = rollOption >= 0 ? node('img', { alt: '' }) : null
+  const photo = item.image ? portrait(item) : null
   if (item.desc) form.append(text(item.desc))
   if (item.options[0] === 'alfajor') {
     const units = item.options.length
@@ -544,7 +559,6 @@ function configure(id, edit = -1) {
         field.append(row)
         return radio
       })
-      if (i === rollOption) field.append(rollPicture)
       form.append(field)
       return () => [radios.findIndex((radio) => radio.checked)]
     }
@@ -631,12 +645,6 @@ function configure(id, edit = -1) {
     error = live()
   function update(focus) {
     const record = read()
-    if (rollPicture) {
-      const roll = menu.index.get([70, 173][record.picks[rollOption][0]])
-      rollPicture.src = asset('mini-' + roll.image + '.webp')
-      rollPicture.alt = roll.name
-      rollPicture.onerror = () => rollPicture.remove()
-    }
     const promo = form.querySelector('.pair-offer')
     if (promo) promo.hidden = qty !== 1
     cost.textContent = money(
@@ -822,14 +830,10 @@ function basket(undo = null) {
     parts.push(product)
   })
   const subtotal = menu.total(lines)
-  const totalPosition = parts.length
-  const missing = missingForDelivery(subtotal, local.delivery)
+  const amount = line(node('span', {}, 'Total estimado'), node('span', {}, money(subtotal)))
+  amount.classList.add('total')
+  parts.push(amount)
   const offer = menu.suggestion(lines)
-  const promoWarning = node('p', { id: 'promo-warning', hidden: true })
-  const afterDiscount = offer ? missingForDelivery(menu.total(offer.next), local.delivery) : 0
-  if (afterDiscount)
-    promoWarning.textContent =
-      'Con esta promo te faltarían ' + money(afterDiscount) + ' para el envío.'
   if (offer)
     parts.push(
       node(
@@ -837,7 +841,6 @@ function basket(undo = null) {
         { className: 'offer' },
         offer.promotion.name + ' por ' + money(offer.promotion.price),
         ...(offer.detail ? [node('small', {}, offer.detail)] : []),
-        promoWarning,
         button(
           'Pasar a la promo y ahorrar ' + money(offer.saving),
           () => {
@@ -866,77 +869,32 @@ function basket(undo = null) {
     }
     related.append(extras)
   }
-  const mode = node('fieldset', {}, node('legend', {}, '¿Cómo lo querés recibir?'))
+  const mode = node('fieldset', {}, node('legend', {}, '¿En el local o para retirar?'))
   const tabs = node('div', { className: 'tabs' })
   mode.append(tabs)
-  const input = node('input', { type: 'text', value: corner, maxLength: 100, autocomplete: 'off' })
-  const address = node('label', {}, 'Esquina de referencia (opcional)', input)
-  const info = text('', 'muted'),
-    subtitle = node('span'),
-    amount = line(subtitle, node('span', {}, money(subtotal)))
-  amount.classList.add('total')
+  const info = text('', 'muted')
   const comment = node('textarea', {
     value: notes,
     maxLength: 240,
     rows: 1,
     autocomplete: 'off',
-    placeholder:
-      data.mode === 'pickup' ? 'Por ejemplo, la hora de retiro' : '¿Algo que debamos saber?',
   })
   const error = live()
-  const minimum = node('p', { id: 'minimum', role: 'status', className: 'minimum' })
-  // Solo mostrar productos cuyo precio base alcanza el mínimo sin agregar extras.
-  // Se abre la ficha y se espera confirmación. Nunca modificar el pedido al sugerir.
-  const ideas = node('div', { className: 'delivery-ideas', hidden: true })
-  const options = []
-  const suggestions = missing ? menu.products
-    .filter((p) => ['salados', 'dulces'].includes(p.group) && p.price >= missing &&
-      menu.fields(p).every((field) => !field.min) &&
-      menu.addLine(lines, { id: p.id, qty: 1, picks: p.options.map(() => []) }))
-    .sort((a, b) => a.price - b.price).slice(0, 2) : []
-  for (const p of suggestions) {
-    const idea = button(p.name, () => configureFromCart(p.id), 'idea')
-    idea.dataset.addon = p.id
-    if (p.image) {
-      const photo = node('img', { src: asset('mini-' + p.image + '.webp'), alt: '', loading: 'lazy' })
-      photo.onerror = () => photo.remove()
-      idea.prepend(photo)
-    }
-    idea.append(node('strong', {}, '+ ' + money(p.price)))
-    options.push(idea)
-  }
-  const afterNotes = node('div', { className: 'alternatives' })
   function changeMode() {
-    const shipping = data.mode === 'delivery'
-    const short = shipping && missing > 0
-    address.hidden = !shipping
-    promoWarning.hidden = !shipping || !afterDiscount
-    compose.hidden = short
     compose.textContent = data.mode === 'local' ? 'Mostrar pedido' : 'Revisar pedido'
-    more.textContent = short ? 'Sumar productos' : 'Seguir eligiendo'
-    more.classList.toggle('outline', !short)
-    minimum.hidden = !short
-    ideas.hidden = !short || !suggestions.length
-    // Mantener un único grupo de acompañamientos en el documento.
-    ideas.replaceChildren(...(short ? options : []))
-    afterNotes.replaceChildren(...(short ? [] : [related]))
-    minimum.textContent = short
-      ? 'Te faltan ' + money(missing) + ' para el envío. Podés sumar productos o elegir retiro.'
-      : ''
-    subtitle.textContent = 'Total estimado'
-    info.textContent = shipping
-      ? deliveryTerms(local) + ' Confirmamos la zona por WhatsApp.'
-      : data.mode === 'pickup'
+    comment.placeholder =
+      data.mode === 'pickup' ? 'Por ejemplo, la hora de retiro' : '¿Algo que debamos saber?'
+    info.textContent =
+      data.mode === 'pickup'
         ? 'Retiro en ' + local.street + ' ' + local.number + '. Coordinamos la hora por WhatsApp.'
         : data.mode === 'local'
-          ? 'Mostrá el resumen al equipo en el local.'
+          ? 'Mostrá el resumen al equipo en la barra.'
           : ''
     error.textContent = ''
   }
   for (const [value, name] of [
     ['local', 'En el local'],
     ['pickup', 'Retiro'],
-    ['delivery', 'Envío'],
   ]) {
     const radio = node('input', {
       type: 'radio',
@@ -946,21 +904,11 @@ function basket(undo = null) {
       checked: data.mode === value,
     })
     radio.onchange = () => {
-      if (value !== 'delivery') {
-        corner = ''
-        input.value = ''
-      }
       data.mode = value
-      comment.placeholder =
-        value === 'pickup' ? 'Por ejemplo, la hora de retiro' : '¿Algo que debamos saber?'
       save(data)
       changeMode()
     }
     tabs.append(node('label', {}, radio, name))
-  }
-  input.oninput = () => {
-    corner = input.value
-    save(data)
   }
   comment.oninput = () => {
     notes = comment.value
@@ -977,21 +925,17 @@ function basket(undo = null) {
       showCounter(data)
       return
     }
-    message(summary(menu, data, local, corner, notes), basket, 'Consulta de pedido')
+    message(summary(menu, data, local, notes), basket, 'Consulta de pedido')
   })
   compose.id = 'compose'
   changeMode()
-  parts.splice(totalPosition, 0, amount)
   parts.push(
     mode,
     error,
-    minimum,
-    ideas,
     info,
-    address,
     node('label', {}, 'Aclaraciones (opcional)', comment),
     node('p', { id: 'retention', className: 'muted' }),
-    afterNotes,
+    related,
     node('div', { className: 'checkout' }, compose, more),
   )
   show('Mi pedido', ...parts)
@@ -1027,7 +971,7 @@ function showCounter(data) {
   receipt.append(items)
   if (customerText(notes)) receipt.append(text('Nota · ' + customerText(notes), 'counter-notes'))
   receipt.append(line('Total estimado', node('strong', {}, money(menu.total(data.lines)))))
-  message(summary(menu, data, local, '', notes), basket, 'Mostrá tu pedido', receipt)
+  message(summary(menu, data, local, notes), basket, 'Mostrá tu pedido', receipt)
 }
 function message(value, back, title, receipt = null, business = false) {
   const box = label(
@@ -1122,8 +1066,8 @@ function request(kind) {
   const wholesale = kind === 'Mayoristas'
   const form = node('form', { autocomplete: 'off', className: 'brief' })
   const fields = wholesale
-    ? ['Producto de interés', 'Unidades estimadas', 'Frecuencia y zona']
-    : ['Fecha tentativa', 'Personas', 'Zona y horario']
+    ? ['Producto de interés', 'Unidades estimadas', 'Frecuencia de retiro']
+    : ['Fecha tentativa', 'Personas', 'Hora de retiro']
   const values = fields.map((name, i) => {
     const input = node('input', {
       type: i === 1 ? 'number' : i === 0 && !wholesale ? 'date' : 'text',
@@ -1228,20 +1172,20 @@ $('#privacy').onclick = () =>
   show(
     'Privacidad',
     text(
-      'Si tu navegador lo permite, guardamos en esta pestaña los productos, las opciones, las cantidades y la modalidad. Para borrar tu selección, quitá los artículos. Las notas se borran al vaciar el pedido o recargar. También borramos la esquina al salir de Envío.',
+      'Si tu navegador lo permite, guardamos en esta pestaña los productos, las opciones, las cantidades y la modalidad. Para borrar tu selección, quitá los artículos. Las notas se borran al vaciar el pedido o recargar.',
     ),
     text(
-      'La web no procesa pagos ni envía pedidos automáticamente. El portapapeles se usa al elegir Copiar. Al continuar en WhatsApp, el resumen se incluye en el enlace y puede quedar en el historial del navegador. Evitá datos sensibles. Si abrís WhatsApp, Instagram o Google Maps, se aplican las condiciones de esos servicios.',
+      'La web no procesa pagos ni envía pedidos automáticamente. El portapapeles se usa al elegir Copiar. Al continuar en WhatsApp, el resumen se incluye en el enlace y puede quedar en el historial del navegador. Evitá datos sensibles. Si abrís WhatsApp, Instagram, Google o Google Maps, se aplican las condiciones de esos servicios.',
     ),
     text('No hay píxeles publicitarios ni analítica de terceros.'),
   )
-// Álbum del local. Solo se descarga la foto solicitada. La anterior se conserva si falla la red.
+// Se conserva la vista anterior hasta que se pueda mostrar la nueva foto principal.
 const album = $('.album')
 const views = Array.from(album.querySelectorAll('.views button'))
 const places = [
-  ['', 'El salón de VAGA'],
-  ['frio.webp', 'Café servido sobre hielo en la barra de VAGA'],
-  ['plaza-vaso.webp', 'Una bebida de VAGA entre las flores de Plaza Zabala'],
+  [null, 'El salón de VAGA'],
+  ['barra-vaga.jpg', 'La barra de VAGA y la máquina de café', 'cafe-en-barra.webp', 'Extracción de espresso'],
+  ['plaza-desde-vaga.jpg', 'Vista a la plaza desde la mesa junto a la ventana', 'dos-vasos.webp', 'Cafés de VAGA bajo los árboles'],
 ]
 let requested = 0
 let currentView = 0
@@ -1250,7 +1194,7 @@ async function chooseView(index) {
   const ticket = ++requested
   const next = (index + views.length) % views.length
   pendingView = next
-  const [file, description] = places[next]
+  const [file, description, detail, detailAlt] = places[next]
   const status = $('#view-status')
   album.setAttribute('aria-busy', 'true')
   status.className = 'sr-only'
@@ -1258,13 +1202,17 @@ async function chooseView(index) {
   try {
     let photo
     if (file) {
-      photo = node('img', {
-        className: 'view-photo',
-        alt: description,
+      const main = node('img', { alt: description, draggable: false, src: asset(file) })
+      const wide = matchMedia('(min-width:761px)').matches
+      const closeup = node('img', {
+        alt: detailAlt,
         draggable: false,
-        src: asset(file),
+        loading: wide ? 'eager' : 'lazy',
+        src: asset(detail),
       })
-      await photo.decode()
+      photo = node('div', { className: 'view-photo' }, main, closeup)
+      closeup.onerror = () => closeup.remove()
+      await Promise.all([main.decode(), wide && closeup.decode().catch(() => closeup.remove())])
     }
     if (ticket !== requested) return
     album.querySelector('.view-photo')?.remove()
@@ -1422,6 +1370,7 @@ postcards.forEach(([name, title, accent, copy, ...pair], index) => {
   chapters.append(tab)
 })
 const picks = catalog.featured.map((id) => menu.index.get(id))
+const highlights = [picks[1].id, picks[0].id, picks[2].id]
 // Los tres accesos usan las mismas fichas, precios y variantes que la lista.
 const mainDrink = menu.index.get(98)
 const drinkLink = $('.vaso')
@@ -1446,7 +1395,8 @@ drinkLink.onclick = (event) => {
   configure(mainDrink.id)
 }
 const shelf = $('#barra-vaga')
-for (const p of [picks[1], picks[0], picks[2]]) {
+for (const id of highlights) {
+  const p = menu.index.get(id)
   const entry = button('', () => {
     entry.focus({ preventScroll: true })
     configure(p.id)
