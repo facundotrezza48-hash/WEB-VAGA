@@ -5,12 +5,10 @@ import {
   openOrder,
   formatMoney,
   summary,
-  missingForDelivery,
-  deliveryTerms,
   allergyNotice,
   ingredientQuestion,
   nationalPhone,
-} from './model.mjs'
+} from './model.mjs?v=20261228c'
 const $ = (selector) => document.querySelector(selector)
 const { catalog, local, fototeca, version, files = {} } = JSON.parse($('#data').textContent)
 for (const { items } of catalog.categories) {
@@ -71,8 +69,7 @@ const heading = $('#title')
 const modal = $('#drawer'),
   panel = $('#panel')
 let returnTo = null,
-  notes = '',
-  corner = ''
+  notes = ''
 function show(title, ...parts) {
   if (!modal.open) returnTo = document.activeElement
   const isOrder = title === 'Mi pedido'
@@ -277,7 +274,6 @@ function render() {
       ),
     )
   }
-  $('.delivery-note').hidden = !list.length
   if (query && !list.length) {
     results.append(
       button(
@@ -472,8 +468,8 @@ function updateBar() {
   $('.orderline b').textContent = money(menu.total(lines))
 }
 function save(data) {
-  if (!data.lines.length) notes = corner = ''
-  order.save(data, notes.trim() || (data.mode === 'delivery' && corner.trim()))
+  if (!data.lines.length) notes = ''
+  order.save(data, notes.trim())
   updateStorageNotice()
   updateBar()
 }
@@ -485,7 +481,7 @@ function updateStorageNotice() {
   const detail = $('#retention')
   if (detail)
     detail.textContent = order.saved
-      ? 'Al recargar, se borran la esquina y las notas. Tu selección queda en esta pestaña.'
+      ? 'Al recargar, se borran las notas. Tu selección queda en esta pestaña.'
       : 'Copiá el resumen antes de cerrar esta pestaña. La selección se mantiene solo mientras seguís en la página.'
 }
 function step(qty, name, change) {
@@ -834,14 +830,10 @@ function basket(undo = null) {
     parts.push(product)
   })
   const subtotal = menu.total(lines)
-  const totalPosition = parts.length
-  const missing = missingForDelivery(subtotal, local.delivery)
+  const amount = line(node('span', {}, 'Total estimado'), node('span', {}, money(subtotal)))
+  amount.classList.add('total')
+  parts.push(amount)
   const offer = menu.suggestion(lines)
-  const promoWarning = node('p', { id: 'promo-warning', hidden: true })
-  const afterDiscount = offer ? missingForDelivery(menu.total(offer.next), local.delivery) : 0
-  if (afterDiscount)
-    promoWarning.textContent =
-      'Con esta promo te faltarían ' + money(afterDiscount) + ' para el envío.'
   if (offer)
     parts.push(
       node(
@@ -849,7 +841,6 @@ function basket(undo = null) {
         { className: 'offer' },
         offer.promotion.name + ' por ' + money(offer.promotion.price),
         ...(offer.detail ? [node('small', {}, offer.detail)] : []),
-        promoWarning,
         button(
           'Pasar a la promo y ahorrar ' + money(offer.saving),
           () => {
@@ -878,77 +869,32 @@ function basket(undo = null) {
     }
     related.append(extras)
   }
-  const mode = node('fieldset', {}, node('legend', {}, '¿Cómo lo querés recibir?'))
+  const mode = node('fieldset', {}, node('legend', {}, '¿En el local o para retirar?'))
   const tabs = node('div', { className: 'tabs' })
   mode.append(tabs)
-  const input = node('input', { type: 'text', value: corner, maxLength: 100, autocomplete: 'off' })
-  const address = node('label', {}, 'Esquina de referencia (opcional)', input)
-  const info = text('', 'muted'),
-    subtitle = node('span'),
-    amount = line(subtitle, node('span', {}, money(subtotal)))
-  amount.classList.add('total')
+  const info = text('', 'muted')
   const comment = node('textarea', {
     value: notes,
     maxLength: 240,
     rows: 1,
     autocomplete: 'off',
-    placeholder:
-      data.mode === 'pickup' ? 'Por ejemplo, la hora de retiro' : '¿Algo que debamos saber?',
   })
   const error = live()
-  const minimum = node('p', { id: 'minimum', role: 'status', className: 'minimum' })
-  // Solo mostrar productos cuyo precio base alcanza el mínimo sin agregar extras.
-  // Se abre la ficha y se espera confirmación. Nunca modificar el pedido al sugerir.
-  const ideas = node('div', { className: 'delivery-ideas', hidden: true })
-  const options = []
-  const suggestions = missing ? menu.products
-    .filter((p) => ['salados', 'dulces'].includes(p.group) && p.price >= missing &&
-      menu.fields(p).every((field) => !field.min) &&
-      menu.addLine(lines, { id: p.id, qty: 1, picks: p.options.map(() => []) }))
-    .sort((a, b) => a.price - b.price).slice(0, 2) : []
-  for (const p of suggestions) {
-    const idea = button(p.name, () => configureFromCart(p.id), 'idea')
-    idea.dataset.addon = p.id
-    if (p.image) {
-      const photo = node('img', { src: asset('mini-' + p.image + '.webp'), alt: '', loading: 'lazy' })
-      photo.onerror = () => photo.remove()
-      idea.prepend(photo)
-    }
-    idea.append(node('strong', {}, '+ ' + money(p.price)))
-    options.push(idea)
-  }
-  const afterNotes = node('div', { className: 'alternatives' })
   function changeMode() {
-    const shipping = data.mode === 'delivery'
-    const short = shipping && missing > 0
-    address.hidden = !shipping
-    promoWarning.hidden = !shipping || !afterDiscount
-    compose.hidden = short
     compose.textContent = data.mode === 'local' ? 'Mostrar pedido' : 'Revisar pedido'
-    more.textContent = short ? 'Sumar productos' : 'Seguir eligiendo'
-    more.classList.toggle('outline', !short)
-    minimum.hidden = !short
-    ideas.hidden = !short || !suggestions.length
-    // Mantener un único grupo de acompañamientos en el documento.
-    ideas.replaceChildren(...(short ? options : []))
-    afterNotes.replaceChildren(...(short ? [] : [related]))
-    minimum.textContent = short
-      ? 'Te faltan ' + money(missing) + ' para el envío. Podés sumar productos o elegir retiro.'
-      : ''
-    subtitle.textContent = 'Total estimado'
-    info.textContent = shipping
-      ? deliveryTerms(local) + ' Confirmamos la zona por WhatsApp.'
-      : data.mode === 'pickup'
+    comment.placeholder =
+      data.mode === 'pickup' ? 'Por ejemplo, la hora de retiro' : '¿Algo que debamos saber?'
+    info.textContent =
+      data.mode === 'pickup'
         ? 'Retiro en ' + local.street + ' ' + local.number + '. Coordinamos la hora por WhatsApp.'
         : data.mode === 'local'
-          ? 'Mostrá el resumen al equipo en el local.'
+          ? 'Mostrá el resumen al equipo en la barra.'
           : ''
     error.textContent = ''
   }
   for (const [value, name] of [
     ['local', 'En el local'],
     ['pickup', 'Retiro'],
-    ['delivery', 'Envío'],
   ]) {
     const radio = node('input', {
       type: 'radio',
@@ -958,21 +904,11 @@ function basket(undo = null) {
       checked: data.mode === value,
     })
     radio.onchange = () => {
-      if (value !== 'delivery') {
-        corner = ''
-        input.value = ''
-      }
       data.mode = value
-      comment.placeholder =
-        value === 'pickup' ? 'Por ejemplo, la hora de retiro' : '¿Algo que debamos saber?'
       save(data)
       changeMode()
     }
     tabs.append(node('label', {}, radio, name))
-  }
-  input.oninput = () => {
-    corner = input.value
-    save(data)
   }
   comment.oninput = () => {
     notes = comment.value
@@ -989,21 +925,17 @@ function basket(undo = null) {
       showCounter(data)
       return
     }
-    message(summary(menu, data, local, corner, notes), basket, 'Consulta de pedido')
+    message(summary(menu, data, local, notes), basket, 'Consulta de pedido')
   })
   compose.id = 'compose'
   changeMode()
-  parts.splice(totalPosition, 0, amount)
   parts.push(
     mode,
     error,
-    minimum,
-    ideas,
     info,
-    address,
     node('label', {}, 'Aclaraciones (opcional)', comment),
     node('p', { id: 'retention', className: 'muted' }),
-    afterNotes,
+    related,
     node('div', { className: 'checkout' }, compose, more),
   )
   show('Mi pedido', ...parts)
@@ -1039,7 +971,7 @@ function showCounter(data) {
   receipt.append(items)
   if (customerText(notes)) receipt.append(text('Nota · ' + customerText(notes), 'counter-notes'))
   receipt.append(line('Total estimado', node('strong', {}, money(menu.total(data.lines)))))
-  message(summary(menu, data, local, '', notes), basket, 'Mostrá tu pedido', receipt)
+  message(summary(menu, data, local, notes), basket, 'Mostrá tu pedido', receipt)
 }
 function message(value, back, title, receipt = null, business = false) {
   const box = label(
@@ -1134,8 +1066,8 @@ function request(kind) {
   const wholesale = kind === 'Mayoristas'
   const form = node('form', { autocomplete: 'off', className: 'brief' })
   const fields = wholesale
-    ? ['Producto de interés', 'Unidades estimadas', 'Frecuencia y zona']
-    : ['Fecha tentativa', 'Personas', 'Zona y horario']
+    ? ['Producto de interés', 'Unidades estimadas', 'Frecuencia de retiro']
+    : ['Fecha tentativa', 'Personas', 'Hora de retiro']
   const values = fields.map((name, i) => {
     const input = node('input', {
       type: i === 1 ? 'number' : i === 0 && !wholesale ? 'date' : 'text',
@@ -1240,10 +1172,10 @@ $('#privacy').onclick = () =>
   show(
     'Privacidad',
     text(
-      'Si tu navegador lo permite, guardamos en esta pestaña los productos, las opciones, las cantidades y la modalidad. Para borrar tu selección, quitá los artículos. Las notas se borran al vaciar el pedido o recargar. También borramos la esquina al salir de Envío.',
+      'Si tu navegador lo permite, guardamos en esta pestaña los productos, las opciones, las cantidades y la modalidad. Para borrar tu selección, quitá los artículos. Las notas se borran al vaciar el pedido o recargar.',
     ),
     text(
-      'La web no procesa pagos ni envía pedidos automáticamente. El portapapeles se usa al elegir Copiar. Al continuar en WhatsApp, el resumen se incluye en el enlace y puede quedar en el historial del navegador. Evitá datos sensibles. Si abrís WhatsApp, Instagram o Google Maps, se aplican las condiciones de esos servicios.',
+      'La web no procesa pagos ni envía pedidos automáticamente. El portapapeles se usa al elegir Copiar. Al continuar en WhatsApp, el resumen se incluye en el enlace y puede quedar en el historial del navegador. Evitá datos sensibles. Si abrís WhatsApp, Instagram, Google o Google Maps, se aplican las condiciones de esos servicios.',
     ),
     text('No hay píxeles publicitarios ni analítica de terceros.'),
   )

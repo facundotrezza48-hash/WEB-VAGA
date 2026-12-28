@@ -1824,14 +1824,12 @@ legend,
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.menu .allergy,
-.menu .delivery-note {
+.menu .allergy {
   max-width: none;
   margin: 0.65rem 0 0 auto;
 }
 @media (min-width: 801px) {
-  .ready .menu .allergy,
-  .ready .menu .delivery-note {
+  .ready .menu .allergy {
     width: calc((100% - 7vw) * 0.615);
   }
 }
@@ -1870,15 +1868,6 @@ legend,
 .allergy-help p {
   color: var(--ink);
   padding-bottom: 6px;
-}
-.minimum {
-  color: var(--amber);
-  font-weight: 700;
-}
-#promo-warning {
-  color: var(--amber);
-  font-weight: 700;
-  margin-top: 0.5rem;
 }
 .symbols,
 .sr,
@@ -3944,7 +3933,6 @@ html:not(.ready) #links a[href='#cafe'] {
 #panel .checkout .outline:only-child {margin: auto}
 #panel .tabs label {font-size:1rem}
 #panel .tabs label:has(:checked) {font-weight:700}
-#panel #minimum {padding: .6rem 0}
 #panel #message {
   background:#fffaf2;
   border:0;
@@ -4202,6 +4190,18 @@ body, .sheet, .hero, .local {background:var(--lino);color:var(--cacao)}
 .sheet .events .request {border-color:var(--cacao)}
 .sheet .events .request:is(:hover,:focus-visible) {background:var(--cacao);color:var(--papel)}
 .sheet .visit h2 em {color:var(--cacao)}
+.visit-links {
+  display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1.5rem;margin-top:2rem;
+}
+.visit-links .button.dark {margin:0}
+.visit-links #resenas {
+  display:inline-flex;align-items:center;gap:.35em;min-height:44px;
+  font-weight:700;text-decoration:underline;text-underline-offset:.25em;
+}
+.visit-links #resenas svg {
+  width:1.12em;height:1.12em;transform:rotate(-45deg);stroke:currentColor;stroke-width:2;fill:none;
+}
+.visit-links #resenas:hover {text-decoration-thickness:2px}
 .sheet .faq {border:0}
 .faq details {background:var(--papel);border-radius:1.15rem;padding-inline:1.15rem;border:0;margin-bottom:.75rem}
 .faq details summary {font:400 clamp(1.18rem,1.65vw,2rem)/1.24 var(--titular);text-transform:uppercase;letter-spacing:.003em}
@@ -4390,28 +4390,17 @@ footer .gran-marca:after {display:none}
 #panel .line-name img:is(.roll,.tonic,.caramel) {object-fit:contain;background:var(--lino);padding:.16rem}
 #drawer .line .row:first-child {align-items:start}
 #drawer .line-name {flex:1;min-width:0}
-#drawer .alternatives {margin:0}
 #drawer .accompaniments:empty {display:none}
 #drawer .extras {margin:.6rem 0 .9rem}
 #panel .extras p {margin-bottom:.3rem}
 #drawer .line .row:last-child {gap:.7rem}
 #drawer #panel .tabs {gap:.25rem;padding:.24rem;background:var(--lino);border-radius:2rem}
 #drawer #panel .tabs label {
-  min-height:44px;font-weight:700;text-decoration:none;
+  flex:1 1 0;min-height:44px;font-weight:700;text-decoration:none;
   border-radius:2rem;padding:.15rem .24rem;border:0;
 }
 #drawer #panel .tabs label:has(:checked) {color:var(--papel);background:var(--cacao)}
 #panel .flavours legend {font:700 1rem/1.2 DM,sans-serif}
-#panel #minimum {background:none;margin:0;line-height:1.38}
-#panel .delivery-ideas {margin:.25rem 0 .8rem}
-#panel .idea {
-  display:flex;align-items:center;justify-content:space-between;gap:1rem;
-  text-align:left;width:100%;padding:.6rem .9rem;min-height:48px;
-  border-radius:.7rem;margin-top:.28rem;color:var(--cacao);background:var(--lino);
-}
-#panel .idea img {width:2.25rem;height:2.25rem;border-radius:.25rem;object-fit:contain}
-#panel .idea strong {white-space:nowrap;margin-left:auto}
-#panel .idea:is(:focus-visible,:hover) {background:var(--cacao);color:var(--papel)}
 @media(max-width:365px) {
   #drawer #panel .btn:not(.outline) {padding-inline:.65rem;font-size:1rem}
   #drawer #panel .line .row:first-child {display:grid;grid-template-columns:1fr auto}

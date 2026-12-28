@@ -222,10 +222,11 @@ export function createMenu(source) {
   }
 }
 
+const orderModes = ['local', 'pickup']
+
 export function openOrder(menu, version, storage) {
   const key = 'vaga.carta.3'
   const empty = () => ({ mode: null, lines: [] })
-  const modes = ['pickup', 'delivery', 'local', null]
   let state = empty(),
     notice = '',
     saved = false
@@ -233,7 +234,7 @@ export function openOrder(menu, version, storage) {
   function check(data) {
     return (
       data &&
-      modes.includes(data.mode) &&
+      (data.mode === null || orderModes.includes(data.mode)) &&
       Array.isArray(data.lines) &&
       data.lines.length <= 150 &&
       data.lines.every(menu.valid)
@@ -245,11 +246,19 @@ export function openOrder(menu, version, storage) {
     if (raw) {
       if (raw.length > 65536) throw Error('invalid')
       const data = JSON.parse(raw)
-      if (data.version !== version || !check(data)) throw Error('invalid')
+      if (data.version !== version) throw Error('invalid')
+      // Conservar los artículos válidos sin imponer otra modalidad a quien retoma un pedido.
+      const removed = typeof data.mode === 'string' && !orderModes.includes(data.mode)
+      if (removed) data.mode = null
+      if (!check(data)) throw Error('invalid')
       state = { lines: data.lines.map(clean), mode: data.mode }
-      if (data.hadText)
-        notice =
-          'Conservamos tu selección. Por privacidad, volvé a escribir las aclaraciones o la esquina.'
+      if (removed) save(state, data.hadText)
+      if (saved && (removed || data.hadText))
+        notice = [
+          'Conservamos tu selección.',
+          removed && 'Elegí de nuevo cómo querés tu pedido.',
+          data.hadText && 'Por privacidad, volvé a escribir las aclaraciones.',
+        ].filter(Boolean).join(' ')
     } else if (storage.getItem('vaga.pedido.2'))
       notice = 'Actualizamos la carta. Volvé a elegir los productos de tu pedido anterior.'
   } catch {
@@ -319,43 +328,6 @@ export function ingredientQuestion(menu, record) {
 export const allergyNotice =
   'Si tenés una alergia, consultanos antes de pedir sobre los ingredientes y el posible contacto con otros alimentos durante la preparación.'
 
-// Solo usamos el subtotal final de productos. El reparto en la zona es gratuito.
-export function missingForDelivery(subtotal, policy) {
-  if (
-    !Number.isSafeInteger(policy?.minimum) ||
-    policy.minimum <= 0 ||
-    !Number.isSafeInteger(subtotal) ||
-    subtotal < 0
-  )
-    throw Error('Revisá el mínimo de envío y el subtotal.')
-  return Math.max(0, policy.minimum - subtotal)
-}
-
-export function weekdays(days) {
-  const names = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado']
-  const labels = days.map((d) => names[d])
-  if (days.length > 2 && days.every((d, i) => d === days[0] + i))
-    return labels[0] + ' a ' + labels.at(-1)
-  return new Intl.ListFormat('es-UY').format(labels)
-}
-
-export function deliveryTerms(local) {
-  const { radiusMeters, minimum, days } = local.delivery
-  if (local.delivery.fee !== 0) throw Error('Revisar condiciones del envío')
-  const km = (radiusMeters / 1000).toLocaleString('es-UY')
-  return (
-    'De ' +
-    weekdays(days) +
-    ' hacemos envíos gratis a pie hasta ' +
-    km +
-    ' km de ' +
-    local.landmark +
-    '. Mínimo de compra ' +
-    formatMoney(minimum) +
-    '.'
-  )
-}
-
 // Un campo libre no debe generar líneas que parezcan productos o totales del sistema.
 export function customerText(value) {
   return value
@@ -367,36 +339,23 @@ export function customerText(value) {
     .trim()
 }
 
-export function summary(menu, { lines, mode }, local, corner = '', notes = '') {
-  if (!lines.length || !['local', 'pickup', 'delivery'].includes(mode))
-    throw Error('Elegí una modalidad.')
-  corner = customerText(corner)
-  notes = customerText(notes)
-  const delivery = mode === 'delivery'
+export function summary(menu, { lines, mode }, local, notes = '') {
+  if (!lines.length || !orderModes.includes(mode)) throw Error('Elegí una modalidad.')
+  const comment = customerText(notes)
   const subtotal = menu.total(lines)
-  if (delivery && missingForDelivery(subtotal, local.delivery))
-    throw Error('No se alcanza el mínimo de compra para envío.')
-  const intro = {
-    local: 'para consumir en el local',
-    pickup: 'para retirar en VAGA · ' + local.street + ' ' + local.number,
-    delivery: delivery ? 'para consultar envío a pie (' + weekdays(local.delivery.days) + ')' : '',
-  }[mode]
   return [
-    mode === 'local' ? 'VAGA · En el local' : '¡Hola, VAGA! Mi pedido ' + intro,
+    mode === 'local'
+      ? 'VAGA · En el local'
+      : '¡Hola, VAGA! Mi pedido para retirar en VAGA · ' + local.street + ' ' + local.number,
     ...lines.map((line) => {
       const { name, detail, total } = menu.price(line)
       return (
         line.qty + ' × ' + name + (detail ? ' (' + detail + ')' : '') + ' · ' + formatMoney(total)
       )
     }),
-    delivery && deliveryTerms(local),
     'Total estimado ' + formatMoney(subtotal) + ' UYU',
-    delivery && corner.trim() ? 'Esquina de referencia · ' + corner.trim() : '',
-    notes.trim() ? 'Aclaraciones · ' + notes.trim() : '',
-    mode !== 'local' &&
-      (delivery
-        ? '¿Me confirman disponibilidad, zona, total y horario?'
-        : '¿Me confirman disponibilidad, total y horario?'),
+    comment && 'Aclaraciones · ' + comment,
+    mode === 'pickup' && '¿Me confirman disponibilidad, total y hora de retiro?',
   ]
     .filter(Boolean)
     .join('\n')
