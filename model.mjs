@@ -294,7 +294,7 @@ export function openOrder(menu, version, storage) {
   }
   return {
     get data() {
-      return structuredClone(state)
+      return { mode: state.mode, lines: state.lines.map(clean) }
     },
     get saved() {
       return saved

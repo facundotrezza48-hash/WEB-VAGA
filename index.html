@@ -21,8 +21,8 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CafeOrCoffeeShop","name":"VAGA Café","url":"https://vagacafe.uy/","image":"https://vagacafe.uy/media/vaga-cafe.jpg","hasMenu":"https://vagacafe.uy/#carta","sameAs":["https://www.instagram.com/vaga.cafe/"],"address":{"@type":"PostalAddress","streetAddress":"Circunvalación Durango 332","addressLocality":"Montevideo","addressCountry":"UY"},"currenciesAccepted":"UYU","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["https://schema.org/Monday","https://schema.org/Tuesday","https://schema.org/Wednesday","https://schema.org/Thursday","https://schema.org/Friday"],"opens":"09:00","closes":"18:30"}]}</script>
 <link rel="icon" href="media/icono.png">
 <link rel="preload" as="font" href="fonts/anton.woff" type="font/woff" crossorigin>
-<link rel="stylesheet" href="styles.css?v=20261228c">
-<script type="module" src="site.mjs?v=20261228c"></script>
+<link rel="stylesheet" href="styles.css?v=20261228e">
+<script type="module" src="site.mjs?v=20261228e"></script>
 <script type="module" src="photos.mjs"></script>
 </head>
 <body>
@@ -90,7 +90,7 @@
   <div class="intro">
     <h1><span class="sr-only">VAGA Café. </span>Mucho más que<br>buen café.</h1>
     <div class="escena">
-      <template data-scene><img class="onda" src="media/onda.webp" alt=""></template><noscript><img class="onda" src="media/onda.webp" alt=""></noscript>
+      <img class="onda" src="media/onda.webp" alt="">
       <a href="#carta" class="vaso" aria-label="Elegir Caramel frío">
         <picture><img fetchpriority="high" alt="Caramel frío en el vaso de VAGA" src="media/caramel.webp"></picture>
       </a>
@@ -122,12 +122,18 @@
       <figure id="showcase"><button type="button" id="cover" disabled><img id="featured" src="media/cappuccino.webp" alt="" loading="lazy"><span class="cover-caption">Café en VAGA</span></button></figure>
       <div><h3 class="sr" id="current">Productos</h3><div id="results" role="status"></div><div id="items"></div><p class="note">Precios en pesos uruguayos por unidad, porción o promo. Algunas fotos muestran más de una unidad.</p></div>
     </div>
-    <div id="fallback"><section id="carta-caliente"><h3 id="lista-caliente">Café caliente</h3><p>Espresso simple<strong>$110</strong></p><p>Espresso doble<strong>$150</strong></p><p>Americano<strong>$160</strong></p><p>Cortado<strong>$160</strong></p><p>Cortado largo<strong>$190</strong></p><p>Cappuccino<strong>$200</strong></p><p>Latte<strong>$200</strong></p><p>Mocca<strong>$220</strong></p><p>Caramel<strong>$220</strong></p><p>Lavanda latte<strong>$230</strong></p></section>
-<section id="carta-frio"><h3 id="lista-frio">Café frío</h3><p>Americano frío<strong>$160</strong></p><p>Latte frío<strong>$200</strong></p><p>Cappuccino frío<strong>$200</strong></p><p>Mocca frío<strong>$220</strong></p><p>Caramel frío<strong>$220</strong></p><p>Lavanda latte frío<strong>$230</strong></p><p>Espresso tonic<strong>$230</strong></p><p>Cold brew<strong>$250</strong></p></section>
-<section id="carta-sin-cafe"><h3 id="lista-sin-cafe">Sin café</h3><p>Limonada de hibisco y lavanda<strong>$200</strong></p><p>Limonada de romero y menta<strong>$200</strong></p><p>Exprimido de naranja<strong>$170</strong></p><p>Licuado con agua<strong>$280</strong></p><p>Licuado con leche<strong>$330</strong></p><p>Té<strong>$150</strong></p><p>Chai latte<strong>$220</strong></p><p>Chocolate caliente<strong>$220</strong></p><p>Agua con gas<strong>$70</strong></p><p>Agua sin gas<strong>$70</strong></p><p>Coca-Cola · 600 ml<strong>$90</strong></p></section>
-<section id="carta-salados"><h3 id="lista-salados">Salados</h3><p>Roll de jamón ahumado y queso<strong>$200</strong></p><p>Chipá<strong>$100</strong></p><p>Scone de parmesano<strong>$100</strong></p><p>Chipá relleno<strong>$190</strong></p><p>Chipá melt<strong>$220</strong></p><p>Chipá criollo<strong>$230</strong></p><p>Scone de jamón y queso<strong>$170</strong></p><p>Scone de bondiola, rúcula y queso<strong>$170</strong></p><p>Criollo en pan brioche<strong>$230</strong></p><p>Focaccia simple<strong>$130</strong></p><p>Focaccia planchada<strong>$250</strong></p><p>Focaccia olímpica<strong>$360</strong></p><p>Focaccia de bondiola<strong>$320</strong></p><p>Tostado de masa madre<strong>$300</strong></p><p>Tostado melt<strong>$270</strong></p><p>Tostón de palta y huevo<strong>$350</strong></p></section>
-<section id="carta-dulces"><h3 id="lista-dulces">Dulces</h3><p>Cuadrado de limón<strong>$110</strong></p><p>Cookie clásica<strong>$110</strong></p><p>Cookie Zero<strong>$120</strong></p><p>Budín de banana y chocolate<strong>$110</strong></p><p>Budín de naranja<strong>$110</strong></p><p>Budín de puro chocolate<strong>$110</strong></p><p>Alfajor clásico<strong>$140</strong></p><p>Alfacookie<strong>$140</strong></p><p>Alfacoco<strong>$140</strong></p><p>Alfajor de café<strong>$180</strong></p><p>Roll de canela<strong>$200</strong></p><p>Carrot cake<strong>$220</strong></p></section>
-<section id="promos"><h3 id="lista-promos">Promos</h3><p>Americano + cookie clásica<strong>$250</strong></p><p>3 cookies clásicas<strong>$250</strong></p><p>2 porciones de budín<strong>$180</strong></p><p>Limonada + focaccia olímpica<strong>$480</strong></p><p>Limonada + focaccia de bondiola<strong>$480</strong></p><p>Chipá criollo + limonada<strong>$350</strong></p><p>2 cappuccinos + 2 alfacookies<strong>$620</strong></p><p>2 tostados + 2 limonadas<strong>$790</strong></p><p>Té + focaccia olímpica<strong>$430</strong></p><p>Té + focaccia de bondiola<strong>$430</strong></p><p>Tostado + limonada + cookie<strong>$490</strong></p><p>2 limonadas + 2 alfacocos<strong>$510</strong></p><p>Cappuccino + roll<strong>$330</strong></p><p>Chocolate + roll<strong>$360</strong></p><p>Pack de 2 alfajores<strong>$260</strong></p><p>Pack de 4 alfajores<strong>$400</strong></p></section></div>
+    <div id="fallback">
+      <nav aria-label="Secciones de la carta">
+        <a href="#carta-caliente">Café caliente</a><a href="#carta-frio">Café frío</a>
+        <a href="#carta-sin-cafe">Sin café</a><a href="#carta-salados">Salados</a>
+        <a href="#carta-dulces">Dulces</a><a href="#promos">Promos</a>
+      </nav>
+      <section id="carta-caliente"><h3 id="lista-caliente"><span id="carta-fotos-caliente">Café caliente</span></h3><p>Espresso simple<strong>$110</strong></p><p>Espresso doble<strong>$150</strong></p><p>Americano<strong>$160</strong></p><p>Cortado<strong>$160</strong></p><p>Cortado largo<strong>$190</strong></p><p>Cappuccino<strong>$200</strong></p><p>Latte<strong>$200</strong></p><p>Mocca<strong>$220</strong></p><p>Caramel<strong>$220</strong></p><p>Lavanda latte<strong>$230</strong></p></section>
+<section id="carta-frio"><h3 id="lista-frio"><span id="carta-fotos-frio">Café frío</span></h3><p>Americano frío<strong>$160</strong></p><p>Latte frío<strong>$200</strong></p><p>Cappuccino frío<strong>$200</strong></p><p>Mocca frío<strong>$220</strong></p><p>Caramel frío<strong>$220</strong></p><p>Lavanda latte frío<strong>$230</strong></p><p>Espresso tonic<strong>$230</strong></p><p>Cold brew<strong>$250</strong></p></section>
+<section id="carta-sin-cafe"><h3 id="lista-sin-cafe"><span id="carta-fotos-sin-cafe">Sin café</span></h3><p>Limonada de hibisco y lavanda<strong>$200</strong></p><p>Limonada de romero y menta<strong>$200</strong></p><p>Exprimido de naranja<strong>$170</strong></p><p>Licuado con agua<strong>$280</strong></p><p>Licuado con leche<strong>$330</strong></p><p>Té<strong>$150</strong></p><p>Chai latte<strong>$220</strong></p><p>Chocolate caliente<strong>$220</strong></p><p>Agua con gas<strong>$70</strong></p><p>Agua sin gas<strong>$70</strong></p><p>Coca-Cola · 600 ml<strong>$90</strong></p></section>
+<section id="carta-salados"><h3 id="lista-salados"><span id="carta-fotos-salados">Salados</span></h3><p>Roll de jamón ahumado y queso<strong>$200</strong></p><p>Chipá<strong>$100</strong></p><p>Scone de parmesano<strong>$100</strong></p><p>Chipá relleno<strong>$190</strong></p><p>Chipá melt<strong>$220</strong></p><p>Chipá criollo<strong>$230</strong></p><p>Scone de jamón y queso<strong>$170</strong></p><p>Scone de bondiola, rúcula y queso<strong>$170</strong></p><p>Criollo en pan brioche<strong>$230</strong></p><p>Focaccia simple<strong>$130</strong></p><p>Focaccia planchada<strong>$250</strong></p><p>Focaccia olímpica<strong>$360</strong></p><p>Focaccia de bondiola<strong>$320</strong></p><p>Tostado de masa madre<strong>$300</strong></p><p>Tostado melt<strong>$270</strong></p><p>Tostón de palta y huevo<strong>$350</strong></p></section>
+<section id="carta-dulces"><h3 id="lista-dulces"><span id="carta-fotos-dulces">Dulces</span></h3><p>Cuadrado de limón<strong>$110</strong></p><p>Cookie clásica<strong>$110</strong></p><p>Cookie Zero<strong>$120</strong></p><p>Budín de banana y chocolate<strong>$110</strong></p><p>Budín de naranja<strong>$110</strong></p><p>Budín de puro chocolate<strong>$110</strong></p><p>Alfajor clásico<strong>$140</strong></p><p>Alfacookie<strong>$140</strong></p><p>Alfacoco<strong>$140</strong></p><p>Alfajor de café<strong>$180</strong></p><p>Roll de canela<strong>$200</strong></p><p>Carrot cake<strong>$220</strong></p></section>
+<section id="promos"><h3 id="lista-promos"><span id="carta-fotos-promos">Promos</span></h3><p>Americano + cookie clásica<strong>$250</strong></p><p>3 cookies clásicas<strong>$250</strong></p><p>2 porciones de budín<strong>$180</strong></p><p>Limonada + focaccia olímpica<strong>$480</strong></p><p>Limonada + focaccia de bondiola<strong>$480</strong></p><p>Chipá criollo + limonada<strong>$350</strong></p><p>2 cappuccinos + 2 alfacookies<strong>$620</strong></p><p>2 tostados + 2 limonadas<strong>$790</strong></p><p>Té + focaccia olímpica<strong>$430</strong></p><p>Té + focaccia de bondiola<strong>$430</strong></p><p>Tostado + limonada + cookie<strong>$490</strong></p><p>2 limonadas + 2 alfacocos<strong>$510</strong></p><p>Cappuccino + roll<strong>$330</strong></p><p>Chocolate + roll<strong>$360</strong></p><p>Pack de 2 alfajores<strong>$260</strong></p><p>Pack de 4 alfajores<strong>$400</strong></p></section></div>
     <p class="note allergy">Si tenés una alergia, consultanos antes de pedir sobre los ingredientes y el posible contacto con otros alimentos durante la preparación.</p>
   </div>
 </section>
@@ -140,7 +146,7 @@
       <a class="hours" href="#visitanos">Lunes a viernes · 9 a 18:30</a>
     </div>
     <div class="album" role="group" aria-label="VAGA en fotos">
-      <picture class="opening"><source media="(max-width:760px)" srcset="media/entrada-m.webp"><template data-scene><img loading="lazy" draggable="false" alt="Luz de la mañana sobre la mesa de madera, las flores y las sillas blancas del salón de VAGA" src="media/entrada.webp"></template><noscript><img loading="lazy" draggable="false" alt="Luz de la mañana sobre la mesa de madera, las flores y las sillas blancas del salón de VAGA" src="media/entrada.webp"></noscript></picture>
+      <picture class="opening"><source media="(max-width:760px)" srcset="media/entrada-m.webp"><img loading="lazy" draggable="false" alt="Luz de la mañana sobre la mesa de madera, las flores y las sillas blancas del salón de VAGA" src="media/entrada.webp"></picture>
       <div class="views interactive" role="group" aria-label="Elegí una foto">
         <button aria-pressed="true">El salón</button><button aria-pressed="false">La barra</button><button aria-pressed="false">La plaza</button>
       </div>
@@ -186,7 +192,7 @@
   </div>
 </section>
 <section id="eventos" class="events">
-  <div class="event-photo"><template data-scene><img loading="lazy" src="media/mesa-larga.webp" alt="Mesa larga de VAGA con flores y una selección de platos para compartir"></template><noscript><img loading="lazy" src="media/mesa-larga.webp" alt="Mesa larga de VAGA con flores y una selección de platos para compartir"></noscript><template data-scene><img loading="lazy" class="takeaway" src="media/oficina.webp" alt="Cafés de VAGA para llevar a la oficina"></template><noscript><img loading="lazy" class="takeaway" src="media/oficina.webp" alt="Cafés de VAGA para llevar a la oficina"></noscript></div>
+  <div class="event-photo"><img loading="lazy" src="media/mesa-larga.webp" alt="Mesa larga de VAGA con flores y una selección de platos para compartir"><template data-scene><img loading="lazy" class="takeaway" src="media/oficina.webp" alt="Cafés de VAGA para llevar a la oficina"></template><noscript><img loading="lazy" class="takeaway" src="media/oficina.webp" alt="Cafés de VAGA para llevar a la oficina"></noscript></div>
   <div class="events-body">
     <h2>Algo para<br><em>compartir.</em></h2>
     <p>¿Un desayuno de equipo o un brunch después del civil? Contanos qué tenés en mente y coordinamos el retiro en VAGA.</p>
@@ -197,23 +203,24 @@
   <div class="visit-body"><h2>Frente a<br><em>Plaza Zabala</em></h2>
     <div class="details"><div><strong>Circunvalación Durango 332</strong><br>Ciudad Vieja, Montevideo</div></div>
     <div class="details"><div class="schedule"><strong>Lunes a viernes</strong><br>De 09:00 a 18:30
-      <p>Abrimos los sábados solo cuando hay «Sábados en Ciudad Vieja». Cerramos los feriados no laborables. Los demás feriados generalmente abrimos.</p>
+      <p>Abrimos los sábados solo cuando hay «Sábados en Ciudad Vieja». Cerramos los feriados no laborables. Para feriados y fechas especiales, confirmá el horario antes de venir.</p>
       <a href="https://www.instagram.com/vaga.cafe/" target="_blank" rel="noopener noreferrer">Avisamos los cambios en Instagram</a></div></div>
     <div class="visit-links">
       <a class="button dark" href="https://www.google.com/maps/search/?api=1&amp;query=VAGA%20Caf%C3%A9%2C%20Circunvalaci%C3%B3n%20Durango%20332%2C%20Montevideo%2C%20Uruguay" target="_blank" rel="noopener noreferrer">Abrir en Google Maps</a>
       <a id="resenas" href="https://www.google.com/search?q=VAGA+Caf%C3%A9+Circunvalaci%C3%B3n+Durango+332+Montevideo+Uruguay+rese%C3%B1as" target="_blank" rel="noopener noreferrer">Reseñas en Google<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow"/></svg></a>
     </div>
   </div>
-  <div class="visit-window"><template data-scene><img loading="lazy" src="media/fachada.webp" alt="La puerta de VAGA y el cartel de café sobre la vereda de Circunvalación Durango"></template><noscript><img loading="lazy" src="media/fachada.webp" alt="La puerta de VAGA y el cartel de café sobre la vereda de Circunvalación Durango"></noscript></div>
+  <div class="visit-window"><img loading="lazy" src="media/fachada.webp" alt="La puerta de VAGA y el cartel de café sobre la vereda de Circunvalación Durango"></div>
 </section>
 <section class="faq wrap" aria-label="Preguntas frecuentes">
   <h2>Antes de venir</h2>
   <div class="questions">
-    <details><summary>¿Cómo pido para llevar?</summary><p>Armá tu pedido en <a href="#carta">la carta</a>. Elegí «Retiro», revisá el resumen y mandalo por <a href="https://wa.me/59898378260" target="_blank" rel="noopener noreferrer">WhatsApp</a>. Te confirmamos disponibilidad, precio y hora de retiro.</p></details>
-    <details><summary>¿Cómo pido en el local?</summary><p>Elegí en <a href="#carta">la carta</a> lo que te guste. En «Mi pedido», seleccioná «En el local» y tocá «Mostrar pedido». En la barra te confirmamos el pedido.</p></details>
+    <details class="basic-help"><summary>¿Cómo hago un pedido?</summary><p>Elegí en <a href="#carta">la carta</a> y pedí en la barra o escribinos por <a href="https://wa.me/59898378260" target="_blank" rel="noopener noreferrer">WhatsApp</a> para retirar. Te confirmamos disponibilidad, precio y hora de retiro.</p></details>
+    <details class="interactive"><summary>¿Cómo pido para llevar?</summary><p>Armá tu pedido en <a href="#carta">la carta</a>. Elegí «Retiro», revisá el resumen y mandalo por <a href="https://wa.me/59898378260" target="_blank" rel="noopener noreferrer">WhatsApp</a>. Te confirmamos disponibilidad, precio y hora de retiro.</p></details>
+    <details class="interactive"><summary>¿Cómo pido en el local?</summary><p>Elegí en <a href="#carta">la carta</a> lo que te guste. En «Mi pedido», seleccioná «En el local» y tocá «Mostrar pedido». En la barra te confirmamos el pedido.</p></details>
     <details><summary>¿Puedo elegir la leche?</summary><p>En las bebidas que tienen esa opción, elegí el tipo de leche antes de agregar al pedido. Si tiene un costo extra, lo vas a ver en el precio.</p></details>
     <details><summary>¿Qué hago si tengo una alergia?</summary><p>Si tenés una alergia, consultanos antes de pedir sobre los ingredientes y el posible contacto con otros alimentos durante la preparación. Podés hablar con el equipo en el local o escribirnos por <a href="https://wa.me/59898378260" target="_blank" rel="noopener noreferrer">WhatsApp</a>. No podemos garantizar la ausencia de trazas.</p></details>
-    <details><summary>¿Cómo consulto por un desayuno para la oficina?</summary><p>En <a href="#eventos">Eventos y oficinas</a>, elegí «Oficinas y empresas» y contanos la fecha, la hora de retiro y cuántos son. Revisá tu consulta y mandala por WhatsApp.</p></details>
+    <details><summary>¿Cómo consulto por un desayuno para la oficina?</summary><p>Desde <a href="#eventos">Eventos y oficinas</a>, escribinos por WhatsApp con la fecha, la hora de retiro y la cantidad de personas.</p></details>
   </div>
 </section>
 <div class="cierre"><template data-scene><img loading="lazy" src="media/caramel.webp" alt=""></template><noscript><img loading="lazy" src="media/caramel.webp" alt=""></noscript>
