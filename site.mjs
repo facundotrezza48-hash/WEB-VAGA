@@ -8,7 +8,7 @@ import {
   allergyNotice,
   ingredientQuestion,
   nationalPhone,
-} from './model.mjs?v=20261228c'
+} from './model.mjs?v=20261228e'
 const $ = (selector) => document.querySelector(selector)
 const { catalog, local, fototeca, version, files = {} } = JSON.parse($('#data').textContent)
 for (const { items } of catalog.categories) {
@@ -364,10 +364,14 @@ function choose(section, featured = false) {
 function categoryHash(key) {
   return '#' + categoryId(key)
 }
+function galleryHash(section) {
+  return section ? '#carta-fotos-' + section.key : '#carta-fotos'
+}
 function filterPhotos(section) {
   photoSection = section
   search.value = ''
   render()
+  history.replaceState(null, '', galleryHash(section))
 }
 const allPhotos = button('Todas', () => filterPhotos(null), 'category')
 allPhotos.dataset.key = ''
@@ -428,10 +432,11 @@ function navigate(hash) {
     hash === '#carta'
       ? defaultSection
       : catalog.categories.find((g) => categoryHash(g.key) === hash || hash === '#lista-' + g.key)
-  if (hash === '#carta-fotos') {
+  const filtered = catalog.categories.find((g) => galleryHash(g) === hash)
+  if (hash === '#carta-fotos' || filtered) {
     search.value = ''
     browsingPhotos = !look.hidden
-    photoSection = null
+    photoSection = filtered ?? null
     render()
     hash = '#carta'
   } else if (category) {
@@ -447,13 +452,13 @@ function navigate(hash) {
 }
 document.addEventListener('click', (e) => {
   const anchor = e.target.closest('a[href^="#"]')
-  if (!anchor || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  if (!anchor || e.defaultPrevented || !document.documentElement.classList.contains('ready') ||
+    e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
   e.preventDefault()
   const hash = anchor.hash
   if (location.hash !== hash) history.pushState(null, '', hash)
   navigate(hash)
 })
-window.addEventListener('hashchange', () => navigate(location.hash))
 function updateBar() {
   markItems()
   const { lines } = order.data
@@ -464,7 +469,7 @@ function updateBar() {
     'aria-label',
     'Mi pedido, ' + count + (count === 1 ? ' artículo' : ' artículos'),
   )
-  $('.orderline').hidden = !count
+  $('.orderline').hidden = !count || typeof modal.showModal !== 'function'
   $('.orderline b').textContent = money(menu.total(lines))
 }
 function save(data) {
@@ -527,6 +532,8 @@ function configure(id, edit = -1) {
   const form = node('form', { id: 'config' })
   const photo = item.image ? portrait(item) : null
   if (item.desc) form.append(text(item.desc))
+  if (id === 71 || id === 72)
+    form.append(text('La foto muestra varias piezas. Consultanos cuántas incluye la porción.', 'muted'))
   if (item.options[0] === 'alfajor') {
     const units = item.options.length
     form.append(
@@ -760,6 +767,7 @@ function basket(undo = null) {
     const action = button(
       'Deshacer',
       () => {
+        notes = undo.notes ?? notes
         save({ mode: data.mode ?? undo.mode, lines: undo.lines })
         basket()
         const row = panel.querySelectorAll('.line')[undo.index]
@@ -816,6 +824,7 @@ function basket(undo = null) {
                 lines: [...lines],
                 mode: data.mode,
                 index: i,
+                notes: lines.length === 1 ? notes : undefined,
                 message: 'Quitaste ' + record.qty + ' × ' + name + '.',
               }
               lines.splice(i, 1)
@@ -886,7 +895,7 @@ function basket(undo = null) {
       data.mode === 'pickup' ? 'Por ejemplo, la hora de retiro' : '¿Algo que debamos saber?'
     info.textContent =
       data.mode === 'pickup'
-        ? 'Retiro en ' + local.street + ' ' + local.number + '. Coordinamos la hora por WhatsApp.'
+        ? 'Retiro en ' + local.street + ' ' + local.number + '. Esperá nuestra confirmación por WhatsApp antes de venir.'
         : data.mode === 'local'
           ? 'Mostrá el resumen al equipo en la barra.'
           : ''
@@ -936,8 +945,15 @@ function basket(undo = null) {
     node('label', {}, 'Aclaraciones (opcional)', comment),
     node('p', { id: 'retention', className: 'muted' }),
     related,
-    node('div', { className: 'checkout' }, compose, more),
   )
+  if (lines.length > 1) {
+    parts.push(button('Vaciar pedido', () => {
+      const previous = { lines, mode: data.mode, notes, index: 0, message: 'Vaciaste tu pedido.' }
+      data.lines = []
+      refresh(0, '.edit', previous)
+    }, 'link empty-order'))
+  }
+  parts.push(node('div', { className: 'checkout' }, compose, more))
   show('Mi pedido', ...parts)
   updateStorageNotice()
 }
@@ -987,10 +1003,15 @@ function message(value, back, title, receipt = null, business = false) {
   )
   const result = live()
   result.className = 'contact-status'
+  const destination = new URL(channel)
+  destination.searchParams.set('text', value)
+  const tooLong = destination.href.length > 1800
   const copy = button('Copiar mensaje', async () => {
     try {
       await navigator.clipboard.writeText(value)
-      result.textContent = receipt ? 'Pedido copiado.' : 'Mensaje copiado. Todavía no se envió.'
+      result.textContent = receipt ? 'Pedido copiado.' : tooLong
+        ? 'Mensaje copiado. Abrí WhatsApp, pegalo en el chat y tocá Enviar.'
+        : 'Mensaje copiado. Todavía no se envió.'
     } catch {
       box.hidden = false
       box.focus()
@@ -1015,20 +1036,22 @@ function message(value, back, title, receipt = null, business = false) {
     return
   }
   // No exponer el texto del pedido en el DOM como destino de un enlace ni permitir que se precargue.
-  const destination = new URL(channel)
-  destination.searchParams.set('text', value)
-  const tooLong = destination.href.length > 1800
-  const whatsapp = button(tooLong ? 'Abrir chat de WhatsApp' : 'Continuar en WhatsApp', () => {
+  const whatsapp = button(tooLong ? '2. Abrir WhatsApp y pegar' : 'Continuar en WhatsApp', () => {
     // Con noopener, un resultado nulo también es normal al abrir otra pestaña.
     try {
       window.open(tooLong ? channel : destination.href, '_blank', 'noopener,noreferrer')
-      result.textContent = 'Si ya mandaste el mensaje, esperá la respuesta de VAGA.'
+      result.textContent = tooLong
+        ? 'El chat se abre vacío. Pegá el mensaje completo y tocá Enviar en WhatsApp.'
+        : 'Si ya mandaste el mensaje, esperá la respuesta de VAGA.'
     } catch {
       result.textContent = 'No pudimos abrir WhatsApp. Copiá el mensaje y usá el número de abajo.'
     }
   })
   whatsapp.id = 'whatsapp'
-  if (!tooLong) copy.className = 'btn outline'
+  if (tooLong) {
+    copy.textContent = '1. Copiar mensaje'
+    whatsapp.className = 'btn outline'
+  } else copy.className = 'btn outline'
   const help =
     (business ? 'Revisá tu consulta.' : 'VAGA confirma disponibilidad, precio final y horario.') +
     (tooLong
@@ -1172,7 +1195,7 @@ $('#privacy').onclick = () =>
   show(
     'Privacidad',
     text(
-      'Si tu navegador lo permite, guardamos en esta pestaña los productos, las opciones, las cantidades y la modalidad. Para borrar tu selección, quitá los artículos. Las notas se borran al vaciar el pedido o recargar.',
+      'Si tu navegador lo permite, guardamos en esta pestaña los productos, las opciones, las cantidades y la modalidad. Para borrar la selección, quitá los artículos. Al vaciar el pedido podés recuperar las notas con Deshacer hasta cerrar la ventana del pedido. Al recargar, se borran.',
     ),
     text(
       'La web no procesa pagos ni envía pedidos automáticamente. El portapapeles se usa al elegir Copiar. Al continuar en WhatsApp, el resumen se incluye en el enlace y puede quedar en el historial del navegador. Evitá datos sensibles. Si abrís WhatsApp, Instagram, Google o Google Maps, se aplican las condiciones de esos servicios.',
@@ -1388,6 +1411,7 @@ drinkPhoto.onerror = fallbackDrink
 if (drinkPhoto.complete && !drinkPhoto.naturalWidth) fallbackDrink()
 label(drinkLink, 'Elegir ' + mainDrink.name + ', ' + money(mainDrink.price))
 drinkLink.onclick = (event) => {
+  if (!document.documentElement.classList.contains('ready')) return
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
   event.preventDefault()
   event.stopPropagation()
@@ -1555,9 +1579,13 @@ window.addEventListener('scroll', highlight, { passive: true })
 window.addEventListener('resize', highlight)
 updateBar()
 render()
-document.documentElement.classList.add('ready')
+// Sin diálogos nativos la carta en HTML sigue disponible con contacto directo.
+if (typeof modal.showModal === 'function') {
+  document.documentElement.classList.add('ready')
+  window.addEventListener('hashchange', () => navigate(location.hash))
+}
 const firstRoute = location.hash || (document.body.dataset.entry === 'carta' ? '#carta' : '')
-if (firstRoute) {
+if (firstRoute && document.documentElement.classList.contains('ready')) {
   navigate(firstRoute)
   // Una fuente tardía puede cambiar la altura del contenido que precede al destino.
   // Alinear solo la entrada inicial, sin quitar el foco a quien ya empezó a interactuar.
