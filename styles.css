@@ -4521,8 +4521,35 @@ footer .gran-marca:after {display:none}
 #top .contact-wa:focus-visible, .visit .contact-wa:focus-visible {outline-color:var(--cacao)}
 .contact-wa:hover {background:#093b2a}
 .events .channel {color:#10583f;text-underline-offset:.28em}
-.visit-links {gap:.7rem}
-.visit-links .contact-wa {min-height:48px}
+.visit {padding-block:clamp(2rem,5vw,5.5rem)}
+.visit-body {container-type:inline-size;width:100%}
+.visit .details, .visit-links {margin-top:1.3rem}
+.visit-links {gap:.7rem;max-width:27rem}
+.visit-links .contact-wa, .visit-links .button.dark {min-height:48px;padding-inline:1.15rem;flex:auto}
+.visit-shortcuts {
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem .6rem;
+  max-width:27rem;margin-top:1.25rem;border-top:1px solid #68271040;padding-top:.35rem;
+}
+.visit-shortcuts a {
+  display:inline-flex;align-items:center;gap:.3em;min-height:44px;
+  font:700 1rem/1.25 DM,sans-serif;text-underline-offset:.25em;
+}
+.visit-shortcuts a:is(:hover,:focus-visible) {text-decoration:underline}
+.visit-shortcuts svg {width:1.1em;height:1.1em;transform:rotate(-90deg)}
+.visit-shortcuts [href="#opiniones"] svg {transform:rotate(90deg)}
+@container (max-width:26rem) {
+  .visit-links .consult {display:none}
+  .visit-links .contact-wa, .visit-links .button.dark {padding-inline:.7rem}
+  .visit-shortcuts a {font-size:.9rem}
+}
+@container (max-width:19rem) {
+  .visit-shortcuts svg {display:none}
+}
+@media (max-width:800px) and (max-height:650px) {
+  .visit {padding-block:1.25rem}
+  .visit .details, .visit-links, .visit-shortcuts {margin-top:.85rem}
+  .visit .details {line-height:1.4}
+}
 @media (min-width:801px) and (max-width:1000px) {
   #top #links {position:static;transform:none;gap:1.45vw}
   #top #links a {font:700 .8rem/1 DM,sans-serif;text-transform:uppercase}
