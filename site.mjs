@@ -1186,7 +1186,8 @@ function request(kind) {
   }
   open()
 }
-for (const kind of ['Catering y eventos', 'Oficinas y empresas', 'Mayoristas']) {
+$('#quote').onclick = () => request('Mayoristas')
+for (const kind of ['Catering y eventos', 'Oficinas y empresas']) {
   const b = button(kind, () => request(kind), 'request')
   b.append(node('span', {}, 'Consultar'))
   $('#requests').append(b)

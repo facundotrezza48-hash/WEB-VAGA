@@ -4279,14 +4279,6 @@ body, .sheet, .hero, .local {background:var(--lino);color:var(--cacao)}
   display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1.5rem;margin-top:2rem;
 }
 .visit-links .button.dark {margin:0}
-.visit-links #resenas {
-  display:inline-flex;align-items:center;gap:.35em;min-height:44px;
-  font-weight:700;text-decoration:underline;text-underline-offset:.25em;
-}
-.visit-links #resenas svg {
-  width:1.12em;height:1.12em;transform:rotate(-45deg);stroke:currentColor;stroke-width:2;fill:none;
-}
-.visit-links #resenas:hover {text-decoration-thickness:2px}
 .sheet .faq {border:0}
 .faq details {background:var(--papel);border-radius:1.15rem;padding-inline:1.15rem;border:0;margin-bottom:.75rem}
 .faq details summary {font:400 clamp(1.18rem,1.65vw,2rem)/1.24 var(--titular);text-transform:uppercase;letter-spacing:.003em}
@@ -4506,4 +4498,223 @@ footer .gran-marca:after {display:none}
   #panel .milk label {gap:.32rem;font-size:.88rem;line-height:1.14}
   #panel .milk input {width:16px;height:16px}
   #panel .milk strong {white-space:nowrap}
+}
+
+/* Consultas fuera del flujo de pedido. */
+.contact-wa, .price-list, .events .channel {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.52rem;
+  min-height:44px;
+  font:700 1rem/1.25 DM,sans-serif;
+}
+.contact-wa, .price-list {
+  background:#10583f;
+  border-radius:100px;
+  color:var(--papel);
+  padding:.55rem 1.2rem;
+}
+.contact-wa svg, .price-list svg, .events .channel svg {width:1.5rem;height:1.5rem}
+#top .top-actions {gap:clamp(8px,1vw,18px)}
+#top .contact-wa {font-size:.92rem}
+#top .contact-wa:focus-visible, .visit .contact-wa:focus-visible {outline-color:var(--cacao)}
+.contact-wa:hover {background:#093b2a}
+.events .channel {color:#10583f;text-underline-offset:.28em}
+.visit-links {gap:.7rem}
+.visit-links .contact-wa {min-height:48px}
+@media (min-width:801px) and (max-width:1000px) {
+  #top #links {position:static;transform:none;gap:1.45vw}
+  #top #links a {font:700 .8rem/1 DM,sans-serif;text-transform:uppercase}
+  #top .basket {padding-inline:.95rem}
+}
+@media (min-width:1001px) and (max-width:1220px) {
+  #top #links {gap:1.12vw}
+  #top #links a {font-size:.72rem}
+}
+@media (max-width:1000px) {
+  #top .contact-wa {padding:0;width:44px;height:44px}
+  #top .contact-wa svg {width:26px;height:26px}
+  #top .contact-wa span {display:none}
+}
+@media (max-width:800px) {
+  #top .basket {min-height:44px}
+  .expanded #links {justify-content:safe center;overflow-y:auto;padding-block:1rem}
+}
+@media (max-width:420px) {
+  #top .quick {padding:0;font-size:.88rem}
+  #top .hamburger {width:34px}
+  #top .basket {padding-inline:.75rem}
+  #top .top-actions {gap:2vw}
+}
+@media (max-width:380px) {
+  #top .quick, #top:not(.light) .quick {display:none}
+}
+@media (max-width:360px) {
+  #top {padding-inline:3.8vw}
+  #top .brand .small-logo {width:62px}
+  #top .basket {padding-inline:.6rem;gap:.35rem;font-size:.88rem}
+}
+#top .count {width:auto;min-width:1.84em;padding-inline:.2em}
+
+/* Ventas a comercios. La foto pertenece al archivo de VAGA. */
+.wholesale {
+  width:min(89vw,1560px);
+  margin:clamp(1.25rem,3vw,4rem) auto 0;
+  background:var(--cacao);
+  color:var(--papel);
+  border-radius:clamp(24px,3vw,58px);
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  overflow:hidden;
+}
+.wholesale-copy {
+  padding:clamp(2rem,5.4vw,6rem) clamp(2rem,5vw,6rem);
+  align-self:center;
+  display:flex;
+  flex-direction:column;
+  align-items:start;
+}
+.eyebrow, .reviews.with-reviews h2 {
+  font:700 clamp(.8rem,1vw,1.05rem)/1.4 DM,sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.13em;
+}
+.wholesale .eyebrow {display:flex;align-items:center;gap:.85em}
+.wholesale .eyebrow::before {content:'';width:2.4em;height:2px;background:var(--azahar)}
+.wholesale h2, .reviews h2 {
+  font:400 clamp(3.4rem,6.95vw,8rem)/1.04 var(--titular);
+  text-transform:uppercase;
+  letter-spacing:-.015em;
+}
+.wholesale h2 {margin:.26em 0}
+.wholesale h2 em {font:inherit;letter-spacing:inherit;color:var(--azahar)}
+.wholesale h2 + p {
+  max-width:34ch;
+  font:400 clamp(1.03rem,1.3vw,1.32rem)/1.55 DM,sans-serif;
+  text-wrap:pretty;
+}
+.price-list {
+  margin-top:1.65rem;
+  min-height:54px;
+  color:#381507;
+  background:var(--azahar);
+  padding-inline:1.45rem;
+}
+.price-list:hover {background:var(--papel)}
+.price-list:focus-visible {outline-color:var(--papel)}
+#quote, #resenas, .review-more {
+  display:inline-flex;
+  align-items:center;
+  gap:.45em;
+  min-height:44px;
+  font-weight:700;
+  text-decoration:underline;
+  text-underline-offset:.28em;
+}
+#quote {margin-top:.45rem}
+#quote:is(:hover,:focus-visible) {color:var(--papel);padding-left:0}
+#quote svg, #resenas svg {width:1.12em;height:1.12em;stroke-width:2}
+#quote:hover, #resenas:hover, .review-more:hover {text-decoration-thickness:2px}
+.wholesale-photo {position:relative}
+.wholesale-photo > img {position:absolute;inset:0;object-position:50% 51%}
+.wholesale-seal {
+  position:absolute;
+  inset:12% auto auto 0;
+  transform:translateX(-50%) rotate(-14deg);
+  display:grid;
+  place-items:center;
+  width:clamp(82px,10vw,172px);
+  aspect-ratio:1;
+  color:var(--cacao);
+  background:var(--papel);
+  border-radius:50%;
+}
+.wholesale-seal svg {
+  position:absolute;
+  width:100%;height:100%;
+  font:700 9px DM,sans-serif;
+  stroke:none;fill:currentColor;
+  letter-spacing:.45px;
+}
+.wholesale-seal .doodle {width:61%}
+@media (max-width:800px) {
+  .wholesale {width:96vw;grid-template-columns:1fr}
+  .wholesale-copy {padding:2.25rem 6vw 1.75rem}
+  .wholesale h2 {font-size:clamp(3.5rem,13vw,5.4rem)}
+  .wholesale h2 + p {max-width:44ch}
+  .price-list {padding-inline:1.1rem}
+  .wholesale-photo {height:clamp(220px,68vw,375px)}
+  .wholesale-seal {inset:0 4% auto auto;transform:translateY(-42%) rotate(12deg);width:22vw}
+}
+@media (max-width:360px) {
+  .wholesale-copy {padding-inline:5vw}
+  .price-list {font-size:.95rem;padding-inline:.9rem}
+  #quote {font-size:.92rem}
+}
+
+/* Reseñas. El acceso a Google también funciona sin JavaScript. */
+.reviews {
+  width:min(89vw,1560px);
+  margin:auto;
+  background:var(--papel);
+  color:var(--cacao);
+  text-align:center;
+  border-radius:clamp(24px,3vw,58px);
+  padding:clamp(2rem,4.2vw,4.8rem) 5vw;
+}
+.reviews .doodle {margin:0 auto 1.2rem;width:clamp(72px,7vw,124px)}
+.reviews h2 {font-size:clamp(2.1rem,4.4vw,5rem);text-wrap:balance}
+#resenas {margin-top:.8rem}
+#resenas svg {transform:rotate(-45deg)}
+.reviews.with-reviews h2 {display:flex;align-items:center;justify-content:center;gap:1em}
+.reviews.with-reviews h2::before, .reviews.with-reviews h2::after {
+  content:'';width:clamp(1rem,4vw,5rem);height:1px;background:currentColor;
+}
+.review-stage {max-width:58rem;margin:auto;touch-action:pan-y pinch-zoom}
+.review-content {padding-top:1.4rem}
+.review-stars {font:400 1.55rem/1.2 Arial,sans-serif;letter-spacing:.11em;color:#a6400b}
+#review-text {
+  margin:1.15rem auto;
+  max-width:35ch;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+  white-space:pre-line;
+  font:400 clamp(1.42rem,2.6vw,2.7rem)/1.23 var(--title);
+  letter-spacing:-.025em;
+}
+#review-text:not(.expanded) {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:4;
+  overflow:hidden;
+  align-content:center;
+  height:4.92em;
+}
+.review-credit {font:700 1rem/1.5 DM,sans-serif;overflow-wrap:anywhere}
+.review-credit time {font-weight:400;white-space:nowrap}
+.review-credit time::before {content:' · ';padding-inline:.25rem}
+.review-controls {display:flex;align-items:center;justify-content:center;gap:.7rem;margin-top:1.25rem}
+.review-controls button {
+  display:grid;
+  place-items:center;
+  width:46px;height:46px;
+  border-radius:50%;
+  border:1.3px solid;
+}
+.review-controls button:is(:hover,:focus-visible) {color:var(--papel);background:var(--cacao)}
+.review-controls button:focus-visible {outline-color:var(--cacao)}
+.review-controls .review-play {border:0}
+.review-play .pause-mark {stroke-width:3.8}
+.review-play .play-mark {fill:currentColor}
+.review-play:not(.stopped) .play-mark, .review-play.stopped .pause-mark {display:none}
+.review-prev svg {transform:rotate(180deg)}
+.review-position {font:700 .92rem/1 DM,sans-serif;font-variant-numeric:tabular-nums;min-width:4.1em}
+@media(max-width:800px) {
+  .reviews {width:96vw;padding-inline:5vw}
+  #review-text:not(.expanded) {-webkit-line-clamp:6;height:7.38em}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .review-content.arrive {animation:review-in .44s var(--ease)}
+  @keyframes review-in {from {opacity:0;transform:translateX(1rem)}}
 }
